@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% set pd = b.pd %}{% block heading %}Thanh toán — Phiếu đến #{{ pd['MaPD'] }} ({{ pd['HoTen'] }}){% endblock %}
+{% block content %}
+{% if b.chua_kiem_tra %}<div class="flash info"><span>Đang chờ Bộ phận phục vụ kiểm tra phòng: {{ b.chua_kiem_tra|join(', ') }}. Tải lại trang sau khi kiểm tra xong.</span><code></code></div>{% endif %}
+<div class="grid g2">
+<div>
+<div class="card"><h2>1. Tiền phòng (phiếu đến #{{ pd['MaPD'] }})</h2>
+<table><thead><tr><th>Phòng</th><th>Nhận</th><th class="num">Số đêm</th><th class="num">Đơn giá</th><th class="num">Thành tiền</th><th>Kiểm tra</th></tr></thead><tbody>
+{% for r in b.rooms %}<tr><td>{{ r.MaPhong }}</td><td>{{ r.NgayNhan }}</td><td class="num">{{ r.SoDem }}</td><td class="num">{{ r.DonGia|money }}</td><td class="num">{{ r.ThanhTien|money }}</td>
+<td>{% if r.DaKiemTra %}✔ {{ r.TinhTrang }}{% if r.TienDenBu %} — đền bù {{ r.TienDenBu|money }}{% endif %}{% else %}<span class="badge b-Chờ-kiểm-tra">Chưa</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="card"><h2>2. Bảng kê dịch vụ {% if b.bk %}#{{ b.bk['MaBK'] }}{% endif %}</h2>
+<table><tbody>{% for l in b.dv_lines %}<tr><td>{{ l['ThoiDiem'] }}</td><td>{{ l['TenDV'] }} × {{ l['SoLuong'] }}</td><td class="num">{{ l['ThanhTien']|money }}</td></tr>
+{% else %}<tr><td class="muted">Không sử dụng dịch vụ.</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><h2>3. Hóa đơn tiệc chưa thanh toán</h2>
+<table><tbody>{% for h in b.tiec %}<tr><td>HĐ #{{ h['MaHD'] }}</td><td>{{ h['ThoiGianToChuc'] }}</td><td class="num">{{ h['TongTien']|money }}</td></tr>
+{% else %}<tr><td class="muted">Không có.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+<div class="card"><h2>Tổng hợp khoản phải thu</h2>
+<table><tbody>
+<tr><td>Tiền phòng</td><td class="num">{{ b.tien_phong|money }}</td></tr>
+<tr><td>Dịch vụ</td><td class="num">{{ b.tien_dv|money }}</td></tr>
+<tr><td>Tiệc</td><td class="num">{{ b.tien_tiec|money }}</td></tr>
+<tr><td>Đền bù hư hại</td><td class="num">{{ b.den_bu|money }}</td></tr>
+</tbody><tfoot><tr><td>TỔNG PHẢI THU</td><td class="num total">{{ b.tong|money }}</td></tr></tfoot></table>
+<form method="post" style="margin-top:14px">
+<label>Tiền khách đưa (đ) <span class="req">*</span></label><input type="number" min="0" step="1000" name="TienKhachDua" value="{{ b.tong|int }}">
+<p class="muted">Sau khi thu tiền: lập phiếu thu 2 liên (1 liên giao khách), trả lại giấy tờ <b>{{ pd['LoaiGiayToGiu'] }} {{ pd['SoGiayToGiu'] }}</b>.</p>
+<button class="btn alt" style="width:100%" {{ 'disabled' if b.chua_kiem_tra }}>Xác nhận thu tiền &amp; lập phiếu thu</button>
+</form></div>
+</div>
+{% endblock %}

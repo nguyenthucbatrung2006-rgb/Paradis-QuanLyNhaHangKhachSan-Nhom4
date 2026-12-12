@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block heading %}Tổng quan phòng — {{ today }}{% endblock %}
+{% block content %}
+<div class="grid g5" style="margin-bottom:16px">
+  <div class="stat"><b>{{ stats.trong }}</b><span>Phòng trống</span></div>
+  <div class="stat"><b>{{ stats.dang_o }}</b><span>Phiếu đến đang lưu trú</span></div>
+  <div class="stat"><b>{{ stats.den_hom_nay }}</b><span>Khách đặt chỗ đến hôm nay</span></div>
+  <div class="stat"><b>{{ stats.tra_hom_nay }}</b><span>Dự kiến trả phòng hôm nay</span></div>
+  <div class="stat"><b>{{ stats.cho_kiem_tra }}</b><span>Phòng chờ kiểm tra</span></div>
+</div>
+<div class="card"><h2>Sơ đồ phòng</h2>
+<div class="rooms">
+{% for r in rooms %}
+  <div class="room {{ r['TrangThai']|replace(' ','-') }}"><b>{{ r['MaPhong'] }}</b>
+    <small>{{ r['TenLoai'] }}</small><small>{{ r['GiaPhong']|money }}/đêm</small>
+    <span class="badge b-{{ r['TrangThai']|replace(' ','-') }}">{{ r['TrangThai'] }}</span></div>
+{% endfor %}
+</div></div>
+{% endblock %}

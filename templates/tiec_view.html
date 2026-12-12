@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block heading %}Hóa đơn tiệc #{{ h['MaHD'] }}{% endblock %}
+{% block content %}
+<div class="receipt">
+<h2>HÓA ĐƠN ĐẶT TIỆC — SỐ {{ '%05d'|format(h['MaHD']) }}</h2>
+<div class="lien">Khách sạn Paradis · Bản sao gửi Bộ phận Nhà hàng</div>
+<p>Khách hàng: <b>{{ h['HoTen'] }}</b> ({{ h['SDT'] }}) · Ngày lập: {{ h['NgayLap'] }} · NV lập: {{ h['NV'] }}</p>
+<p>Thời gian tổ chức: <b>{{ h['ThoiGianToChuc'] }}</b> · Số khách: <b>{{ h['SoKhach'] }}</b></p>
+<p>Yêu cầu bày trí: {{ h['YeuCauBaiTri'] or '—' }}</p>
+<table><thead><tr><th>Món</th><th class="num">SL</th><th class="num">Đơn giá thỏa thuận</th><th class="num">Thành tiền</th><th>Ghi chú</th></tr></thead><tbody>
+{% for l in lines %}<tr><td>{{ l['TenMon'] }}</td><td class="num">{{ l['SoLuong'] }}</td><td class="num">{{ l['DonGia']|money }}</td><td class="num">{{ (l['SoLuong']*l['DonGia'])|money }}</td><td>{{ l['GhiChu'] or '' }}</td></tr>{% endfor %}
+</tbody><tfoot><tr><td colspan="3" class="right">Tổng cộng</td><td class="num">{{ h['TongTien']|money }}</td><td></td></tr></tfoot></table>
+<p>Trạng thái: <span class="badge b-{{ h['TrangThai']|replace(' ','-') }}">{{ h['TrangThai'] }}</span></p>
+</div>
+<div class="actions noprint"><button class="btn ghost" onclick="window.print()">In hóa đơn / bản sao</button>
+{% if h['TrangThai']=='Chưa thanh toán' and g.user['VaiTro']!='PhucVu' %}
+<form method="post" action="{{ url_for('tiec_pay', mahd=h['MaHD']) }}"><button class="btn alt">Khách thanh toán ngay</button></form>
+<span class="muted" style="align-self:center">hoặc giữ lại để thanh toán khi trả phòng</span>{% endif %}</div>
+{% endblock %}

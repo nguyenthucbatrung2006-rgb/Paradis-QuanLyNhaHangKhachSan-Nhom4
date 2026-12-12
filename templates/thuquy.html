@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block heading %}Nhận tiền nộp cuối ca{% endblock %}
+{% block content %}
+<table><thead><tr><th>Ca</th><th>Nhân viên</th><th>Bắt đầu</th><th>Kết thúc</th><th>Người nhận ca</th><th>Ghi chú bàn giao</th><th class="num">Tiền mặt</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>#{{ r['MaCa'] }}</td><td>{{ r['HoTen'] }}</td><td>{{ r['BatDau'] }}</td><td>{{ r['KetThuc'] }}</td><td>{{ r['NguoiNhan'] or '' }}</td><td>{{ r['GhiChuBanGiao'] or '' }}</td>
+<td class="num">{{ r['TongTienMat']|money }}</td><td><span class="badge b-{{ r['TrangThai']|replace(' ','-') }}">{{ r['TrangThai'] }}</span></td>
+<td>{% if r['TrangThai']=='Đã kết ca' %}<form method="post" action="{{ url_for('thuquy_confirm', maca=r['MaCa']) }}"><button class="btn sm alt">Xác nhận đã nhận tiền</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="9" class="muted">Chưa có ca nào kết thúc.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

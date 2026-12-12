@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block heading %}Lập hóa đơn đặt tiệc{% endblock %}
+{% block content %}
+<form method="post">
+<div class="card"><h2>Thông tin tiệc</h2>
+<div class="grid g3">
+<div><label>Khách hàng <span class="req">*</span></label><select name="MaKH"><option value="">-- Chọn khách --</option>
+{% for c in customers %}<option value="{{ c['MaKH'] }}" {{ 'selected' if f.MaKH|string==c['MaKH']|string }}>{{ c['HoTen'] }} ({{ c['SDT'] }})</option>{% endfor %}</select></div>
+<div><label>Thời gian tổ chức <span class="req">*</span></label><input type="datetime-local" name="ThoiGianToChuc" value="{{ f.ThoiGianToChuc or '' }}"></div>
+<div><label>Số khách dự tiệc <span class="req">*</span></label><input type="number" min="1" name="SoKhach" value="{{ f.SoKhach or '' }}"></div>
+</div>
+<div style="margin-top:10px"><label>Yêu cầu thẩm mỹ, cách và thời gian bày trí</label><textarea name="YeuCauBaiTri">{{ f.YeuCauBaiTri or '' }}</textarea></div>
+</div>
+<div class="card"><h2>Món ăn &amp; đơn giá thỏa thuận</h2>
+<table><thead><tr><th>Món</th><th>Loại</th><th class="num">Giá tham khảo</th><th style="width:110px">Số lượng</th><th style="width:160px">Đơn giá thỏa thuận</th><th>Ghi chú</th></tr></thead><tbody>
+{% for d in dishes %}<tr><td>{{ d['TenMon'] }}</td><td>{{ d['LoaiMon'] }}</td><td class="num">{{ d['DonGiaThamKhao']|money }}</td>
+<td><input type="number" min="0" name="sl_{{ d['MaMon'] }}" value="{{ form.get('sl_'~d['MaMon'], '') }}"></td>
+<td><input type="number" min="0" step="1000" name="gia_{{ d['MaMon'] }}" value="{{ form.get('gia_'~d['MaMon'], d['DonGiaThamKhao']|int) }}"></td>
+<td><input name="gc_{{ d['MaMon'] }}" value="{{ form.get('gc_'~d['MaMon'], '') }}"></td></tr>{% endfor %}
+</tbody></table>
+<div class="actions"><button class="btn alt">Lưu hóa đơn &amp; gửi bản sao cho Nhà hàng</button><a class="btn ghost" href="{{ url_for('tiec_list') }}">Quay lại</a></div>
+</div></form>
+{% endblock %}

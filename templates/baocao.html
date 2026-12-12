@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block heading %}Báo cáo thống kê{% endblock %}
+{% block content %}
+<form class="card actions" style="margin-top:0" method="get">
+<div><label>Từ ngày</label><input type="date" name="tu" value="{{ tu }}"></div><div><label>Đến ngày</label><input type="date" name="den" value="{{ den }}"></div>
+<div style="align-self:end"><button class="btn">Xem báo cáo</button></div></form>
+<div class="grid g5" style="margin-bottom:16px">
+<div class="stat"><b>{{ dt['tong']|money }}</b><span>Tổng doanh thu ({{ dt['n'] }} phiếu thu)</span></div>
+<div class="stat"><b>{{ dt['phong']|money }}</b><span>Tiền phòng</span></div>
+<div class="stat"><b>{{ dt['dv']|money }}</b><span>Dịch vụ</span></div>
+<div class="stat"><b>{{ dt['tiec']|money }}</b><span>Đặt tiệc</span></div>
+<div class="stat"><b>{{ dt['denbu']|money }}</b><span>Đền bù</span></div></div>
+<div class="grid g2">
+<div class="card"><h2>Doanh thu theo ngày</h2>
+{% set mx = (theo_ngay|map(attribute='tong')|max) if theo_ngay else 1 %}
+<table><tbody>{% for r in theo_ngay %}<tr><td style="width:100px">{{ r['ngay'] }}</td><td style="width:60%"><div style="background:#0f4c5c;height:14px;border-radius:3px;width:{{ (r['tong']/mx*100)|round(1) }}%"></div></td><td class="num">{{ r['tong']|money }}</td></tr>
+{% else %}<tr><td class="muted">Không có dữ liệu.</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><h2>Công suất phòng hiện tại</h2>
+<table><thead><tr><th>Hạng</th><th class="num">Đang sử dụng</th><th class="num">Tổng</th><th class="num">Công suất</th></tr></thead><tbody>
+{% for r in cong_suat %}<tr><td>{{ r['Hang'] }}</td><td class="num">{{ r['dang_dung'] }}</td><td class="num">{{ r['tong'] }}</td><td class="num">{{ (r['dang_dung']/r['tong']*100)|round(1) }}%</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><h2>Dịch vụ được sử dụng</h2>
+<table><thead><tr><th>Dịch vụ</th><th class="num">SL</th><th class="num">Doanh thu</th></tr></thead><tbody>
+{% for r in dv_top %}<tr><td>{{ r['TenDV'] }}</td><td class="num">{{ r['sl'] }}</td><td class="num">{{ r['tien']|money }}</td></tr>{% else %}<tr><td class="muted">Không có dữ liệu.</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><h2>Công nợ hóa đơn tiệc chưa thanh toán</h2>
+<table><thead><tr><th>HĐ</th><th>Khách</th><th>Tổ chức</th><th class="num">Số tiền</th></tr></thead><tbody>
+{% for r in cong_no %}<tr><td>#{{ r['MaHD'] }}</td><td>{{ r['HoTen'] }}</td><td>{{ r['ThoiGianToChuc'] }}</td><td class="num">{{ r['TongTien']|money }}</td></tr>{% else %}<tr><td class="muted">Không có công nợ.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

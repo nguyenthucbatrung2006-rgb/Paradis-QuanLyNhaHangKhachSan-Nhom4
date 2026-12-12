@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block heading %}Lập phiếu đến {{ '— theo phiếu đặt chỗ #%s'|format(booking['MaDC']) if booking else '— khách vãng lai' }}{% endblock %}
+{% block content %}
+<form method="post">
+<div class="card"><h2>Thông tin khách chịu trách nhiệm thanh toán</h2>
+<div class="grid g4">
+  <div><label>Họ tên <span class="req">*</span></label><input name="HoTen" value="{{ f.HoTen or '' }}"></div>
+  <div><label>Số điện thoại <span class="req">*</span></label><input name="SDT" value="{{ f.SDT or '' }}"></div>
+  <div><label>Quốc tịch</label><input name="QuocTich" value="{{ f.QuocTich or 'Việt Nam' }}"></div>
+  <div><label>Số người lưu trú</label><input type="number" min="1" name="SoNguoi" value="{{ f.SoNguoi or 1 }}"></div>
+  <div><label>Loại giấy tờ tạm giữ <span class="req">*</span></label><select name="LoaiGiayTo">
+  {% for t in ['CCCD','CMND','Hộ chiếu','Giấy phép lái xe','Khác'] %}<option {{ 'selected' if f.LoaiGiayTo==t }}>{{ t }}</option>{% endfor %}</select></div>
+  <div><label>Số giấy tờ <span class="req">*</span></label><input name="SoGiayTo" value="{{ f.SoGiayTo or '' }}"></div>
+  <div><label>Ngày nhận phòng</label><input type="date" value="{{ f.NgayDen }}" disabled></div>
+  <div><label>Ngày trả dự kiến <span class="req">*</span></label><input type="date" name="NgayDi" value="{{ f.NgayDi or ngay_di }}"></div>
+</div>
+{% if booking and booking['YeuCauDacBiet'] %}<p class="muted">Yêu cầu đặc biệt: {{ booking['YeuCauDacBiet'] }}</p>{% endif %}
+<div class="actions"><button class="btn ghost" name="action" value="check">Cập nhật danh sách phòng trống</button></div>
+</div>
+<div class="card"><h2>Bố trí phòng (phòng đang trống)</h2>
+<div class="pick">
+{% for r in avail %}<label><input type="checkbox" name="phong" value="{{ r['MaPhong'] }}" {{ 'checked' if r['MaPhong'] in selected }}>
+<span><b>Phòng {{ r['MaPhong'] }}</b>{% if booking and r['MaPhong'] in selected %} <span class="badge b-Đã-đặt">đã giữ</span>{% endif %}<br>{{ r['TenLoai'] }}<br>{{ r['GiaPhong']|money }}/đêm</span></label>
+{% else %}<p class="muted">Hết phòng trống. Gợi ý khách sạn khác cho khách.</p>{% endfor %}
+</div>
+<div class="actions"><button class="btn alt" name="action" value="save">Lập phiếu đến &amp; giao chìa khóa</button>
+<a class="btn ghost" href="{{ url_for('nhanphong') }}">Quay lại</a></div></div>
+</form>
+{% endblock %}

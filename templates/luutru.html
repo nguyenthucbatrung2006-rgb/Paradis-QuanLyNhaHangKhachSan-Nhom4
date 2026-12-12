@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block heading %}Khách đang lưu trú (danh sách khai báo tạm trú){% endblock %}
+{% block content %}
+<table><thead><tr><th>Phiếu đến</th><th>Khách</th><th>Quốc tịch</th><th>Giấy tờ tạm giữ</th><th>Số người</th><th>Phòng</th><th>Nhận</th><th>Trả dự kiến</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>#{{ r['MaPD'] }}</td><td>{{ r['HoTen'] }}<br><small class="muted">{{ r['SDT'] }}</small></td><td>{{ r['QuocTich'] }}</td>
+<td>{{ r['LoaiGiayToGiu'] }} {{ r['SoGiayToGiu'] }}</td><td>{{ r['SoNguoi'] }}</td><td>{{ r['Phong'] }}</td><td>{{ r['NgayNhan'] }}</td><td>{{ r['NgayTra'] }}</td>
+<td><span class="badge b-{{ r['TrangThai']|replace(' ','-') }}">{{ r['TrangThai'] }}</span></td>
+<td><a class="btn sm" href="{{ url_for('luutru_detail', mapd=r['MaPD']) }}">Chi tiết</a></td></tr>
+{% else %}<tr><td colspan="10" class="muted">Không có khách lưu trú.</td></tr>{% endfor %}</tbody></table>
+<p class="actions noprint"><button class="btn ghost" onclick="window.print()">In danh sách tạm trú</button></p>
+{% endblock %}

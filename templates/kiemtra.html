@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block heading %}Kiểm tra phòng khi khách trả{% endblock %}
+{% block content %}
+{% for r in rows %}
+<div class="card"><h2>Phòng {{ r['MaPhong'] }} — {{ r['TenLoai'] }} · Phiếu đến #{{ r['MaPD'] }} ({{ r['HoTen'] }})</h2>
+<p class="muted">Tiện nghi cần kiểm tra: {{ r['TienNghi'] }}</p>
+<form method="post" action="{{ url_for('kiemtra_save', mapd=r['MaPD'], maphong=r['MaPhong']) }}" class="grid g3">
+<div><label>Tình trạng / hư hao (bỏ trống nếu bình thường)</label><input name="TinhTrang" placeholder="VD: Vỡ 1 ly thủy tinh"></div>
+<div><label>Tiền đền bù (đ)</label><input type="number" min="0" step="1000" name="TienDenBu" value="0"></div>
+<div style="align-self:end"><button class="btn">Xác nhận vào phiếu đến</button></div></form></div>
+{% else %}<div class="card muted">Không có phòng nào chờ kiểm tra.</div>{% endfor %}
+{% endblock %}

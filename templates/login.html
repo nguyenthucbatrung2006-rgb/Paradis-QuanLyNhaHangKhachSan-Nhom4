@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Đăng nhập{% endblock %}
+{% block content %}
+<form class="login" method="post">
+  <span class="logo" style="background:#e36414;border-radius:10px;display:grid;place-items:center;font-weight:700">P</span>
+  <h1>Paradis Hotel</h1>
+  <p class="muted" style="margin-top:0">Hệ thống quản lý nhà hàng &amp; khách sạn</p>
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}{% set p = m.rsplit('|',1) %}
+  <div class="flash {{ cat }}"><span>{{ p[0] }}</span><code>{{ p[1] if p|length>1 }}</code></div>{% endfor %}{% endwith %}
+  <div style="margin-bottom:10px"><label>Tên đăng nhập <span class="req">*</span></label><input name="username" value="{{ username or '' }}" autofocus></div>
+  <div style="margin-bottom:16px"><label>Mật khẩu <span class="req">*</span></label><input type="password" name="password"></div>
+  <button class="btn" style="width:100%">Đăng nhập</button>
+  <p class="muted" style="font-size:12px;margin-top:14px">Tài khoản demo (mật khẩu 123456): tieptan1, tieptan2, phucvu1, quanly, thuquy</p>
+</form>
+{% endblock %}

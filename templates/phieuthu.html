@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block heading %}Phiếu thu #{{ pt['MaPT'] }}{% endblock %}
+{% block content %}
+{% set names = {'PD':'Phiếu đến','BK':'Bảng kê dịch vụ','HD':'Hóa đơn tiệc'} %}
+{% for lien in ['Liên 1: Lưu tại quầy tiếp tân', 'Liên 2: Giao khách hàng'] %}
+<div class="receipt">
+<h2>PHIẾU THU — SỐ {{ '%05d'|format(pt['MaPT']) }}</h2>
+<div class="lien">Khách sạn Paradis · {{ lien }}</div>
+<p>Ngày thu: {{ pt['NgayThu'] }} · Khách hàng: <b>{{ pt['HoTen'] }}</b> ({{ pt['SDT'] }})</p>
+<p>Lý do thu: {{ pt['LyDo'] }}</p>
+<table><thead><tr><th>Chứng từ</th><th class="num">Số tiền</th></tr></thead><tbody>
+{% for c in ct %}<tr><td>{{ names[c['LoaiChungTu']] }} #{{ c['MaChungTu'] }}</td><td class="num">{{ c['SoTien']|money }}</td></tr>{% endfor %}
+</tbody><tfoot><tr><td>Tổng tiền thu</td><td class="num">{{ pt['TongTien']|money }}</td></tr>
+<tr><td>Tiền khách đưa / Trả lại</td><td class="num">{{ pt['TienKhachDua']|money }} / {{ (pt['TienKhachDua']-pt['TongTien'])|money }}</td></tr></tfoot></table>
+<div class="sign"><div><b>Khách hàng</b><br><small>(ký, ghi rõ họ tên)</small></div><div><b>Nhân viên thu tiền</b><br><small>{{ pt['NV'] }}</small></div></div>
+</div>
+{% endfor %}
+<div class="actions noprint"><button class="btn" onclick="window.print()">In phiếu thu (2 liên)</button><a class="btn ghost" href="{{ url_for('luutru') }}">Về danh sách lưu trú</a></div>
+{% endblock %}

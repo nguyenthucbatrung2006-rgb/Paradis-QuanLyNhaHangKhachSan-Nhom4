@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block heading %}Danh mục {{ cfg.title|lower }}{% endblock %}
+{% block content %}
+<form method="post" class="card"><h2>{{ 'Thêm %s mới'|format(cfg.title|lower) if is_new else 'Cập nhật %s'|format(cfg.title|lower) }}</h2>
+<div class="grid g4">
+{% for name, label, typ in cfg.fields %}{% set v = edit[name] if edit and edit[name] is not none else '' %}
+<div><label>{{ label }}{% if name==cfg.key or typ in ('money','int') or name in ('TenDV','TenMon','HoTen','TenDangNhap') %} <span class="req">*</span>{% endif %}</label>
+{% if typ=='loai' %}<select name="{{ name }}">{% for l in loais %}<option value="{{ l['MaLoai'] }}" {{ 'selected' if v==l['MaLoai'] }}>{{ l['TenLoai'] }}</option>{% endfor %}</select>
+{% elif typ=='trangthai' %}<select name="{{ name }}">{% for s in ['Trống','Đang ở','Chờ kiểm tra','Bảo trì'] %}<option {{ 'selected' if v==s }}>{{ s }}</option>{% endfor %}</select>
+{% elif typ=='role' %}<select name="{{ name }}">{% for k, t in ROLE_NAMES.items() %}<option value="{{ k }}" {{ 'selected' if v==k }}>{{ t }}</option>{% endfor %}</select>
+{% elif typ=='nvstatus' %}<select name="{{ name }}">{% for s in ['Hoạt động','Khóa'] %}<option {{ 'selected' if v==s }}>{{ s }}</option>{% endfor %}</select>
+{% else %}<input name="{{ name }}" value="{{ v|int if typ in ('money','int') and v != '' else v }}" {{ 'readonly' if name==cfg.key and not is_new }}>{% endif %}</div>
+{% endfor %}</div>
+<div class="actions"><button class="btn alt" name="action" value="{{ 'add' if is_new else 'update' }}">{{ 'Thêm' if is_new else 'Lưu thay đổi' }}</button>
+{% if not is_new %}<a class="btn ghost" href="{{ url_for('danhmuc', loai=loai) }}">Hủy</a>{% endif %}
+{% if loai=='nhanvien' and is_new %}<span class="muted" style="align-self:center">Mật khẩu mặc định: 123456</span>{% endif %}</div>
+</form>
+<table><thead><tr>{% for n, label, t in cfg.fields %}<th class="{{ 'num' if t=='money' }}">{{ label }}</th>{% endfor %}<th></th></tr></thead><tbody>
+{% for r in rows %}<tr>{% for n, label, t in cfg.fields %}<td class="{{ 'num' if t=='money' }}">{% if t=='money' %}{{ r[n]|money }}{% elif t=='role' %}{{ ROLE_NAMES[r[n]] }}{% elif t in ('trangthai','nvstatus') %}<span class="badge b-{{ r[n]|replace(' ','-') }}">{{ r[n] }}</span>{% else %}{{ r[n] if r[n] is not none }}{% endif %}</td>{% endfor %}
+<td style="white-space:nowrap"><a class="btn sm ghost" href="{{ url_for('danhmuc', loai=loai, sua=r[cfg.key]) }}">Sửa</a>
+<form method="post" style="display:inline" onsubmit="return confirm('Xóa bản ghi này?')"><input type="hidden" name="{{ cfg.key }}" value="{{ r[cfg.key] }}"><button class="btn sm danger" name="action" value="delete">Xóa</button></form></td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

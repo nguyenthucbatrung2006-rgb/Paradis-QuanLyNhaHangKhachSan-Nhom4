@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Paradis{% endblock %} · Paradis Hotel</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if g.user %}
+<aside class="side">
+  <div class="brand"><span class="logo">P</span><div><b>Paradis</b><small>Hotel &amp; Restaurant</small></div></div>
+  {% set r = g.user['VaiTro'] %}
+  <nav>
+    <a href="{{ url_for('index') }}" class="{{ 'on' if request.endpoint=='index' }}">Tổng quan phòng</a>
+    {% if r in ('TiepTan','QuanLy') %}
+    <div class="grp">Tiếp tân</div>
+    <a href="{{ url_for('datcho_list') }}" class="{{ 'on' if request.endpoint and request.endpoint.startswith('datcho') }}">Đặt chỗ</a>
+    <a href="{{ url_for('nhanphong') }}" class="{{ 'on' if request.endpoint in ('nhanphong','checkin') }}">Nhận phòng</a>
+    <a href="{{ url_for('luutru') }}" class="{{ 'on' if request.endpoint in ('luutru','luutru_detail','thanhtoan') }}">Khách lưu trú</a>
+    <a href="{{ url_for('tiec_list') }}" class="{{ 'on' if request.endpoint and request.endpoint.startswith('tiec') }}">Đặt tiệc</a>
+    <a href="{{ url_for('giaoca') }}" class="{{ 'on' if request.endpoint=='giaoca' }}">Giao ca</a>
+    {% endif %}
+    {% if r in ('PhucVu','QuanLy') %}
+    <div class="grp">Phục vụ</div>
+    <a href="{{ url_for('kiemtra') }}" class="{{ 'on' if request.endpoint=='kiemtra' }}">Kiểm tra phòng</a>
+    {% if r=='PhucVu' %}<a href="{{ url_for('tiec_list') }}">Phiếu tiệc nhà hàng</a>{% endif %}
+    {% endif %}
+    {% if r in ('ThuQuy','QuanLy') %}
+    <div class="grp">Thủ quỹ</div>
+    <a href="{{ url_for('thuquy') }}" class="{{ 'on' if request.endpoint=='thuquy' }}">Nhận tiền ca</a>
+    {% endif %}
+    {% if r=='QuanLy' %}
+    <div class="grp">Quản lý</div>
+    <a href="{{ url_for('danhmuc', loai='phong') }}" class="{{ 'on' if request.view_args and request.view_args.get('loai')=='phong' }}">Danh mục phòng</a>
+    <a href="{{ url_for('danhmuc', loai='dichvu') }}" class="{{ 'on' if request.view_args and request.view_args.get('loai')=='dichvu' }}">Danh mục dịch vụ</a>
+    <a href="{{ url_for('danhmuc', loai='monan') }}" class="{{ 'on' if request.view_args and request.view_args.get('loai')=='monan' }}">Danh mục món ăn</a>
+    <a href="{{ url_for('danhmuc', loai='nhanvien') }}" class="{{ 'on' if request.view_args and request.view_args.get('loai')=='nhanvien' }}">Nhân viên</a>
+    <a href="{{ url_for('baocao') }}" class="{{ 'on' if request.endpoint=='baocao' }}">Báo cáo thống kê</a>
+    {% endif %}
+  </nav>
+</aside>
+{% endif %}
+<main class="{{ 'with-side' if g.user else 'bare' }}">
+  {% if g.user %}
+  <header class="top">
+    <h1>{% block heading %}{% endblock %}</h1>
+    <div class="who">
+      {% if current_shift %}<span class="chip">Ca #{{ current_shift['MaCa'] }} đang mở</span>{% endif %}
+      <span>{{ g.user['HoTen'] }} · <i>{{ ROLE_NAMES[g.user['VaiTro']] }}</i></span>
+      <a class="btn ghost sm" href="{{ url_for('logout') }}">Đăng xuất</a>
+    </div>
+  </header>
+  {% endif %}
+  {% if g.user %}{% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}
+      {% set parts = m.rsplit('|', 1) %}
+      <div class="flash {{ cat }}"><span>{{ parts[0] }}</span><code>{{ parts[1] if parts|length > 1 }}</code></div>
+    {% endfor %}
+  {% endwith %}{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

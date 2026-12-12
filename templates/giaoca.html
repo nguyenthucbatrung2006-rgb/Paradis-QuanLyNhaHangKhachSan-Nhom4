@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block heading %}Kết ca & bàn giao — Ca #{{ shift['MaCa'] }} (bắt đầu {{ shift['BatDau'] }}){% endblock %}
+{% block content %}
+<div class="grid g3" style="margin-bottom:16px">
+<div class="stat"><b>{{ pending.luutru }}</b><span>Phiếu đến đang lưu trú (bàn giao)</span></div>
+<div class="stat"><b>{{ pending.tiec }}</b><span>Hóa đơn tiệc chưa thanh toán</span></div>
+<div class="stat"><b>{{ pending.den }}</b><span>Khách đặt chỗ chưa đến nhận phòng</span></div>
+</div>
+<div class="card"><h2>Phiếu thu trong ca</h2>
+<table><thead><tr><th>Số PT</th><th>Thời gian</th><th>Khách</th><th>Lý do</th><th class="num">Số tiền</th></tr></thead><tbody>
+{% for r in receipts %}<tr><td><a href="{{ url_for('phieuthu_view', mapt=r['MaPT']) }}">#{{ r['MaPT'] }}</a></td><td>{{ r['NgayThu'] }}</td><td>{{ r['HoTen'] }}</td><td>{{ r['LyDo'] }}</td><td class="num">{{ r['TongTien']|money }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">Chưa có phiếu thu trong ca.</td></tr>{% endfor %}</tbody>
+<tfoot><tr><td colspan="4" class="right">Tổng tiền mặt phải nộp thủ quỹ</td><td class="num total">{{ tong|money }}</td></tr></tfoot></table></div>
+<form method="post" class="card"><h2>Bàn giao cho ca kế tiếp</h2>
+<div class="grid g2"><div><label>Nhân viên nhận ca <span class="req">*</span></label><select name="MaNVNhanCa"><option value="">-- Chọn --</option>
+{% for s in staff %}<option value="{{ s['MaNV'] }}">{{ s['HoTen'] }}</option>{% endfor %}</select></div>
+<div><label>Công việc tồn đọng cần giải quyết</label><textarea name="GhiChu" placeholder="VD: Phòng 203 hẹn trả lúc 14h..."></textarea></div></div>
+<div class="actions"><button class="btn alt">Kết ca &amp; đăng xuất</button></div></form>
+{% endblock %}

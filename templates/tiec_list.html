@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block heading %}Hóa đơn đặt tiệc{% endblock %}
+{% block content %}
+{% if g.user['VaiTro']!='PhucVu' %}<div class="actions" style="margin:0 0 12px"><a class="btn alt" href="{{ url_for('tiec_form') }}">+ Lập hóa đơn tiệc</a></div>{% endif %}
+<table><thead><tr><th>Số HĐ</th><th>Khách hàng</th><th>Ngày lập</th><th>Thời gian tổ chức</th><th>Số khách</th><th class="num">Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>#{{ r['MaHD'] }}</td><td>{{ r['HoTen'] }}</td><td>{{ r['NgayLap'] }}</td><td>{{ r['ThoiGianToChuc'] }}</td><td>{{ r['SoKhach'] }}</td>
+<td class="num">{{ r['TongTien']|money }}</td><td><span class="badge b-{{ r['TrangThai']|replace(' ','-') }}">{{ r['TrangThai'] }}</span></td>
+<td><a class="btn sm ghost" href="{{ url_for('tiec_view', mahd=r['MaHD']) }}">Xem / In</a></td></tr>
+{% else %}<tr><td colspan="8" class="muted">Chưa có hóa đơn tiệc.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

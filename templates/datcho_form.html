@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block heading %}{{ 'Điều chỉnh phiếu đặt chỗ #%s'|format(booking['MaDC']) if booking else 'Lập phiếu đặt chỗ' }}{% endblock %}
+{% block content %}
+<form method="post">
+<div class="card"><h2>1. Thông tin khách hàng</h2>
+<div class="grid g4">
+  <div><label>Họ tên khách <span class="req">*</span></label><input name="HoTen" value="{{ f.HoTen or '' }}"></div>
+  <div><label>Số điện thoại <span class="req">*</span></label><input name="SDT" value="{{ f.SDT or '' }}"></div>
+  <div><label>Email</label><input name="Email" value="{{ f.Email or '' }}"></div>
+  <div><label>Người đặt hộ (HDV du lịch)</label><input name="NguoiDatHo" value="{{ f.NguoiDatHo or '' }}"></div>
+</div></div>
+<div class="card"><h2>2. Yêu cầu đặt phòng</h2>
+<div class="grid g4">
+  <div><label>Ngày đến <span class="req">*</span></label><input type="date" name="NgayDen" value="{{ f.NgayDen or '' }}"></div>
+  <div><label>Ngày đi <span class="req">*</span></label><input type="date" name="NgayDi" value="{{ f.NgayDi or '' }}"></div>
+  <div><label>Số người <span class="req">*</span></label><input type="number" min="1" name="SoNguoi" value="{{ f.SoNguoi or '' }}"></div>
+  <div><label>Hạng phòng <span class="req">*</span></label><select name="Hang">
+    {% for h in ['Bình dân','Hạng sang'] %}<option {{ 'selected' if f.Hang==h }}>{{ h }}</option>{% endfor %}</select></div>
+</div>
+<div style="margin-top:10px"><label>Yêu cầu đặc biệt</label><textarea name="YeuCauDacBiet">{{ f.YeuCauDacBiet or '' }}</textarea></div>
+<div class="actions"><button class="btn ghost" name="action" value="check">Kiểm tra phòng trống</button></div>
+</div>
+{% if avail is not none %}
+<div class="card"><h2>3. Chọn phòng trống ({{ avail|length }} phòng hạng "{{ f.Hang }}" còn trống từ {{ f.NgayDen }} đến {{ f.NgayDi }})</h2>
+<div class="pick">
+{% for r in avail %}
+<label><input type="checkbox" name="phong" value="{{ r['MaPhong'] }}" {{ 'checked' if r['MaPhong'] in selected }}>
+<span><b>Phòng {{ r['MaPhong'] }}</b><br>{{ r['TenLoai'] }}<br><small class="muted">{{ r['ViTri'] }} · tối đa {{ r['SucChua'] }} người</small><br>{{ r['GiaPhong']|money }}/đêm</span></label>
+{% else %}<p class="muted">Không còn phòng trống phù hợp.</p>{% endfor %}
+</div>
+<div class="actions"><button class="btn alt" name="action" value="save">Lưu phiếu đặt chỗ</button>
+<a class="btn ghost" href="{{ url_for('datcho_list') }}">Quay lại</a></div>
+</div>
+{% endif %}
+</form>
+{% endblock %}

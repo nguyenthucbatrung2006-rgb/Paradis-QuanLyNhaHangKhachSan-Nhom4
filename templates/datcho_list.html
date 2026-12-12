@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block heading %}Quản lý đặt chỗ{% endblock %}
+{% block content %}
+<div class="card">
+<form class="actions" style="margin:0" method="get">
+  <input name="q" value="{{ q }}" placeholder="Tìm theo tên khách, SĐT hoặc mã phiếu" style="max-width:340px">
+  <button class="btn ghost">Tìm</button>
+  <a class="btn alt" href="{{ url_for('datcho_form') }}" style="margin-left:auto">+ Lập phiếu đặt chỗ</a>
+</form></div>
+<table>
+<thead><tr><th>Mã</th><th>Khách hàng</th><th>SĐT</th><th>Ngày đến</th><th>Ngày đi</th><th>Hạng</th><th>Số người</th><th>Phòng giữ</th><th>Trạng thái</th><th></th></tr></thead>
+<tbody>
+{% for r in rows %}
+<tr><td>#{{ r['MaDC'] }}</td><td>{{ r['HoTen'] }}{% if r['NguoiDatHo'] %}<br><small class="muted">Đặt hộ: {{ r['NguoiDatHo'] }}</small>{% endif %}</td>
+<td>{{ r['SDT'] }}</td><td>{{ r['NgayDen'] }}</td><td>{{ r['NgayDi'] }}</td><td>{{ r['Hang'] }}</td><td>{{ r['SoNguoi'] }}</td><td>{{ r['Phong'] or '' }}</td>
+<td><span class="badge b-{{ r['TrangThai']|replace(' ','-') }}">{{ r['TrangThai'] }}</span></td>
+<td style="white-space:nowrap">{% if r['TrangThai']=='Đã đặt' %}
+  <a class="btn sm ghost" href="{{ url_for('datcho_form', madc=r['MaDC']) }}">Sửa</a>
+  <form method="post" action="{{ url_for('datcho_huy', madc=r['MaDC']) }}" style="display:inline" onsubmit="return confirm('Bạn có chắc chắn muốn hủy phiếu đặt chỗ này? (MS.DC.007)')">
+  <button class="btn sm danger">Hủy</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="10" class="muted">Không có phiếu đặt chỗ.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

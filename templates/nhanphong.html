@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block heading %}Nhận phòng (Check-in){% endblock %}
+{% block content %}
+<div class="card"><h2>Khách đã đặt chỗ trước?</h2>
+<form class="actions" style="margin:0" method="get">
+<input name="q" value="{{ q }}" placeholder="Nhập tên khách, SĐT hoặc mã phiếu đặt chỗ" style="max-width:360px">
+<button class="btn">Tra cứu hồ sơ đặt chỗ</button>
+<a class="btn alt" style="margin-left:auto" href="{{ url_for('checkin') }}">Khách vãng lai (chưa đặt chỗ)</a></form>
+</div>
+{% macro tbl(rows) %}
+<table><thead><tr><th>Mã</th><th>Khách</th><th>SĐT</th><th>Ngày đến</th><th>Ngày đi</th><th>Hạng</th><th>Phòng giữ</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>#{{ r['MaDC'] }}</td><td>{{ r['HoTen'] }}</td><td>{{ r['SDT'] }}</td><td>{{ r['NgayDen'] }}</td><td>{{ r['NgayDi'] }}</td><td>{{ r['Hang'] }}</td><td>{{ r['Phong'] }}</td>
+<td><a class="btn sm" href="{{ url_for('checkin', madc=r['MaDC']) }}">Nhận phòng</a></td></tr>
+{% else %}<tr><td colspan="8" class="muted">Không có dữ liệu.</td></tr>{% endfor %}</tbody></table>
+{% endmacro %}
+{% if found %}<div class="card"><h2>Kết quả tra cứu</h2>{{ tbl(found) }}</div>{% endif %}
+<div class="card"><h2>Khách đặt chỗ đến hôm nay / đến trễ</h2>{{ tbl(arrivals) }}</div>
+{% endblock %}
